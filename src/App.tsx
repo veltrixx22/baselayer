@@ -35,13 +35,31 @@ interface TimeLeft {
 const ReservationModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
   const [step, setStep] = useState<'form' | 'success'>('form');
   const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Simulating API call
-    setTimeout(() => {
-      setStep('success');
-    }, 1000);
+    setLoading(true);
+    
+    try {
+      const response = await fetch('/api/reserve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email }),
+      });
+
+      if (response.ok) {
+        setStep('success');
+      } else {
+        alert('Erro ao processar reserva. Tente novamente.');
+      }
+    } catch (error) {
+      console.error('Erro na reserva:', error);
+      alert('Erro de conexão. Verifique sua internet.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -90,6 +108,8 @@ const ReservationModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
                     <input 
                       required
                       type="text" 
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
                       placeholder="Ex: Diego Sousa"
                       className="w-full bg-white/5 border border-white/10 rounded-sm px-4 py-4 text-sm focus:border-ice/50 outline-none transition-colors"
                     />
@@ -108,10 +128,11 @@ const ReservationModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
                   
                   <button 
                     type="submit"
-                    className="w-full bg-ice-gradient text-black font-display font-bold py-4 rounded-sm mt-4 hover:scale-[0.98] transition-transform flex items-center justify-center gap-2 uppercase tracking-wider text-sm"
+                    disabled={loading}
+                    className="w-full bg-ice-gradient text-black font-display font-bold py-4 rounded-sm mt-4 hover:scale-[0.98] transition-transform disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center gap-2 uppercase tracking-wider text-sm"
                   >
-                    Confirmar Reserva
-                    <ArrowRight size={18} />
+                    {loading ? "Processando..." : "Confirmar Reserva"}
+                    {!loading && <ArrowRight size={18} />}
                   </button>
                 </form>
 
